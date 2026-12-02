@@ -19,9 +19,6 @@ type CommunityItem = {
   notes?: string;
   isLiked?: boolean;
   lastOpenedAt?: number;
-  gcodeFileName?: string;
-  gcodeUrl?: string;
-  gcodeFiles?: Array<{ fileName: string; url: string }>;
   tdmFileName?: string;
   tdmUrl?: string;
   isUserCreated?: boolean;
@@ -101,7 +98,6 @@ export default function Community() {
   const [notes, setNotes] = useState('');
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null);
-  const [gcodeFiles, setGcodeFiles] = useState<File[]>([]);
   const [tdmFile, setTdmFile] = useState<File | null>(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -184,7 +180,6 @@ export default function Community() {
     setNotes('');
     setCoverImageFile(null);
     setCoverImagePreview(null);
-    setGcodeFiles([]);
     setTdmFile(null);
     setAgreedToTerms(false);
     setIsSubmitting(false);
@@ -200,17 +195,10 @@ export default function Community() {
     setIsSubmitting(true);
     try {
       ensureFileFitsLocalStorage(coverImageFile);
-      gcodeFiles.forEach(ensureFileFitsLocalStorage);
       ensureFileFitsLocalStorage(tdmFile);
 
-      const [coverImageUrl, gcodeAssets, tdmUrl] = await Promise.all([
+      const [coverImageUrl, tdmUrl] = await Promise.all([
         coverImageFile ? fileToDataUrl(coverImageFile) : Promise.resolve('/media/images/uploaded/home/cover.png'),
-        Promise.all(
-          gcodeFiles.map(async (file) => ({
-            fileName: file.name,
-            url: await fileToDataUrl(file),
-          }))
-        ),
         tdmFile ? fileToDataUrl(tdmFile) : Promise.resolve(undefined),
       ]);
 
@@ -225,9 +213,6 @@ export default function Community() {
         contactSurface: contactSurface.trim(),
         loadCondition: loadCondition.trim(),
         notes: notes.trim(),
-        gcodeFileName: gcodeAssets[0]?.fileName,
-        gcodeUrl: gcodeAssets[0]?.url,
-        gcodeFiles: gcodeAssets,
         tdmFileName: tdmFile?.name,
         tdmUrl,
         isUserCreated: true,
@@ -745,33 +730,7 @@ export default function Community() {
                   </label>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">G-code File</label>
-                    <label className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:bg-gray-50 hover:border-gray-400 transition-colors cursor-pointer group h-32 flex flex-col items-center justify-center">
-                      <input
-                        type="file"
-                        accept=".gcode"
-                        multiple
-                        className="hidden"
-                        onChange={(e) => setGcodeFiles(Array.from(e.target.files || []))}
-                      />
-                      {gcodeFiles.length > 0 ? (
-                        <div className="flex flex-col items-center w-full">
-                          <Upload className="w-6 h-6 text-green-600 mb-2" />
-                          <p className="w-full truncate px-2 text-sm font-medium text-green-700">
-                            {gcodeFiles.length === 1 ? gcodeFiles[0].name : `${gcodeFiles.length} G-code files selected`}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col items-center">
-                          <Upload className="w-6 h-6 text-gray-400 mb-2 group-hover:scale-110 transition-transform" />
-                          <p className="text-sm font-medium text-gray-600">Upload .gcode files</p>
-                        </div>
-                      )}
-                    </label>
-                  </div>
-
+                <div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">3dm File</label>
                     <label className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:bg-gray-50 hover:border-gray-400 transition-colors cursor-pointer group h-32 flex flex-col items-center justify-center">
