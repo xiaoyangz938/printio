@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Download, X, Eye, LayoutGrid, Clock, Globe, Settings, Github, Heart, Upload, Image as ImageIcon, Trash2, RotateCcw, FileText, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { zipSync } from 'fflate';
 import { cn } from '../lib/utils';
 import seedCommunityItems from '../../data/community-items.json';
 
@@ -246,40 +245,6 @@ export default function Community() {
     }
   };
 
-  const getGcodeAssets = (item: CommunityItem) => {
-    if (item.gcodeFiles?.length) return item.gcodeFiles;
-    if (item.gcodeFileName && item.gcodeUrl) {
-      return [{ fileName: item.gcodeFileName, url: item.gcodeUrl }];
-    }
-    return [];
-  };
-
-  const handleDownloadGcodeFiles = async (item: CommunityItem) => {
-    const assets = getGcodeAssets(item);
-    if (assets.length < 2) return;
-
-    try {
-      const entries = await Promise.all(
-        assets.map(async (asset) => {
-          const response = await fetch(asset.url);
-          if (!response.ok) throw new Error(`Failed to load ${asset.fileName}`);
-          return [asset.fileName, new Uint8Array(await response.arrayBuffer())] as const;
-        })
-      );
-      const zipBlob = new Blob([zipSync(Object.fromEntries(entries))], { type: 'application/zip' });
-      const zipUrl = URL.createObjectURL(zipBlob);
-      const link = document.createElement('a');
-      link.href = zipUrl;
-      link.download = `${item.title.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'printio'}-gcode.zip`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(zipUrl), 1000);
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Unable to create the G-code ZIP file.');
-    }
-  };
-
   return (
     <div className="h-screen bg-white flex flex-col font-sans text-gray-900 selection:bg-blue-100 selection:text-blue-900 pt-14">
       <header className="flex flex-col sm:flex-row items-center justify-between p-4 bg-white border-b border-gray-100 gap-4 shrink-0 z-20">
@@ -520,19 +485,6 @@ export default function Community() {
                         <a href={selectedItem.tdmUrl} download={selectedItem.tdmFileName} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">.3dm File</a>
                       ) : (
                         <div className="w-full text-left px-4 py-2 text-sm text-gray-400 cursor-not-allowed">No .3dm</div>
-                      )}
-                      {getGcodeAssets(selectedItem).length > 1 ? (
-                        <button
-                          type="button"
-                          onClick={() => handleDownloadGcodeFiles(selectedItem)}
-                          className="block w-full px-4 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50 hover:text-blue-600"
-                        >
-                          G-code ZIP ({getGcodeAssets(selectedItem).length})
-                        </button>
-                      ) : getGcodeAssets(selectedItem).length === 1 ? (
-                        <a href={getGcodeAssets(selectedItem)[0].url} download={getGcodeAssets(selectedItem)[0].fileName} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors">.gcode File</a>
-                      ) : (
-                        <div className="w-full text-left px-4 py-2 text-sm text-gray-400 cursor-not-allowed">No .gcode</div>
                       )}
                     </div>
                   </div>
