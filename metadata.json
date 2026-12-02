@@ -1,0 +1,5 @@
+{
+  "name": "PrintIO Website",
+  "description": "",
+  "requestFramePermissions": ["display-capture"]
+}

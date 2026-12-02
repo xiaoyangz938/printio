@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans+Condensed:wght@300;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Open Sans Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Times New Roman", Times, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* PrintIO paper equations */
+.equation {
+  margin: 2rem auto;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 24px;
+  color: #1f2937;
+  overflow-x: auto;
+}
+
+.math {
+  font-family: "Times New Roman", Times, serif;
+  white-space: nowrap;
+}
+
+.equation sub,
+.equation sup,
+.math sub,
+.math sup {
+  font-size: 0.7em;
+}
+
+/* Reference list: smaller than body copy */
+#references + ol li {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0.6rem 0;
+  color: #4b5563;
+}
+
+/* Side-by-side text + figure blocks in the docs */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  margin: 2.5rem 0;
+}
+
+.split-media-left {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.split-media-left .split-media {
+  order: -1;
+}
+
+.split .split-text > :first-child {
+  margin-top: 0;
+}
+
+.split .split-text > :last-child {
+  margin-bottom: 0;
+}
+
+.split .split-media figure {
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 900px) {
+  .split,
+  .split-media-left {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .split-media-left .split-media {
+    order: 0;
+  }
+}
+
+.split-top {
+  align-items: start;
+}
+
+.split-top .split-media {
+  position: sticky;
+  top: 6rem;
+}
